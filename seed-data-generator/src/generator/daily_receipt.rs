@@ -1,19 +1,21 @@
-use std::io::Write;
-
 use chrono::{Datelike, Days, NaiveDate};
 use rand::{RngExt, rngs::StdRng};
 
-use crate::generator::Generator;
+use crate::{
+    generator::Generator,
+    model::{Date, Receipt},
+};
 
 pub struct DailyReceiptGenerator<'a> {
     pub rng: &'a mut StdRng,
     pub daily_distribution: &'a [usize],
     pub start_date: &'a NaiveDate,
-    pub output: &'a mut dyn Write,
 }
 
-impl Generator<()> for DailyReceiptGenerator<'_> {
-    fn generate(&mut self) {
+impl Generator<Vec<Receipt>> for DailyReceiptGenerator<'_> {
+    fn generate(&mut self) -> Vec<Receipt> {
+        let mut receipts: Vec<Receipt> = Vec::new();
+
         let dates = std::iter::successors(Some(*self.start_date), |date| {
             date.checked_add_days(Days::new(1))
         });
@@ -22,16 +24,21 @@ impl Generator<()> for DailyReceiptGenerator<'_> {
             for _ in 0..*receipts_count {
                 let price = self.rng.random_range(10000..99999);
 
-                writeln!(
-                    self.output,
-                    "{:04}-{:02}-{:02},{:.2}",
-                    date.year(),
-                    date.month(),
-                    date.day(),
-                    price
-                )
-                .expect("Failed to write receipt");
+                let date = Date {
+                    year: date.year() as u16,
+                    month: date.month() as u8,
+                    day: date.day() as u8,
+                };
+
+                let receipt = Receipt {
+                    date: date,
+                    price: price,
+                };
+
+                receipts.push(receipt);
             }
         }
+
+        receipts
     }
 }

@@ -1,5 +1,6 @@
 mod cli;
 mod generator;
+mod model;
 
 use clap::Parser;
 use rand::{RngExt, SeedableRng, rngs::StdRng};
@@ -32,16 +33,13 @@ fn main() -> Result<(), String> {
     }
     .generate();
 
-    let mut output = std::fs::File::create(output).map_err(|e| e.to_string())?;
-
-    let mut receipts = DailyReceiptGenerator {
+    let receipts = DailyReceiptGenerator {
         rng: &mut rng,
         daily_distribution: &daily_distribution,
         start_date: &start_date,
-        output: &mut output,
-    };
+    }.generate();
 
-    receipts.generate();
-
+    let mut output = std::fs::File::create(output).map_err(|e| e.to_string())?;
+    
     return Ok(());
 }
