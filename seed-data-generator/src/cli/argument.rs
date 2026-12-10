@@ -12,7 +12,7 @@ pub struct Args {
     #[arg(long)]
     pub start_date: NaiveDate,
     #[arg(short, long)]
-    pub output: String,
+    pub output: Option<String>,
 }
 
 impl Args {
@@ -23,10 +23,6 @@ impl Args {
 
         if self.max < self.min {
             return Err("max cannot be less than than min".to_string());
-        }
-
-        if self.output.is_empty() {
-            return Err("output file name cannot be empty".to_string());
         }
 
         return Ok(());

@@ -2,6 +2,8 @@ mod cli;
 mod generator;
 mod model;
 
+use std::io::Write;
+
 use clap::Parser;
 use rand::{RngExt, SeedableRng, rngs::StdRng};
 
@@ -37,9 +39,18 @@ fn main() -> Result<(), String> {
         rng: &mut rng,
         daily_distribution: &daily_distribution,
         start_date: &start_date,
-    }.generate();
+    }
+    .generate();
 
-    let mut output = std::fs::File::create(output).map_err(|e| e.to_string())?;
-    
+    if let Some(output) = output {
+        let mut output = std::fs::File::create(output).map_err(|e| e.to_string())?;
+
+        let bytes: Vec<u8> = receipts.iter().flat_map(|r| r.to_bytes()).collect();
+
+        output
+            .write_all(&bytes)
+            .expect("Unable to save receipts to file.");
+    }
+
     return Ok(());
 }
