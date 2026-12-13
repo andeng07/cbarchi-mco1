@@ -1,10 +1,12 @@
 use crate::model::{Date, Receipt};
-use std::fs;
+use std::{fs, path::Path};
 
 pub fn load(file_name: &str) -> Vec<Receipt> {
-    let contents =
-        fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/data/receipt-one.txt")).unwrap();
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("data")
+        .join(file_name);
 
+    let contents = fs::read_to_string(path).unwrap();
     let mut lines = contents.lines();
 
     let total_size: usize = lines.next().unwrap().parse().unwrap();
