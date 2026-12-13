@@ -16,7 +16,7 @@ typedef struct {
 
 void load_receipts_from_file(FILE *receipts_file, Receipt *receipts,
                              size_t size);
-// extern void process(Receipt *receipts, uint32_t size);
+extern uint64_t totalGrossSales(Receipt *receipts, uint32_t size);
 
 int main() {
   size_t size = 100;
@@ -28,6 +28,9 @@ int main() {
   load_receipts_from_file(receipts_file, receipts, size);
 
   // process(receipts, size);
+
+  uint64_t total = totalGrossSales(receipts, size);
+  printf("\nTotal Gross Sales: %" PRIu64 "\n", total);
 }
 
 void load_receipts_from_file(FILE *receipts_file, Receipt *receipts,
@@ -47,6 +50,8 @@ void load_receipts_from_file(FILE *receipts_file, Receipt *receipts,
         printf("Failed at receipt #%zu (matched %d fields)\n", i + 1, result);
         break;
     }
+    
+    receipts[i] = receipt;
 
     printf("Receipt #%zu\t\t|\t\tDate: %04u-%02u-%02u\tPrice: %u\n",
            i + 1,
