@@ -1,12 +1,50 @@
 # cbarchi-mco1
 
-This project includes a **seed data generator** that deterministically produces receipt data for benchmarking the implementations.
+The same receipt-processing benchmark, implemented three times - in **C**, **x86-64 assembly**, and **Rust** - with a deterministic **seed data generator** that gives every implementation identical input.
 
-## Generating seed data
+## How it works
 
-Run the generator from the `seed-data-generator/` directory. The same seed and arguments always produce the same dataset.
+1. The seed data generator produces a dataset of receipts from a seed and a date range.
+2. Each implementation loads the dataset and aggregates revenue by day, week, month, quarter, and year.
+3. Because generation is deterministic (same seed + arguments = same dataset), the implementations can be timed against the exact same input.
 
-### Linux / macOS
+## The workload
+
+Every receipt is a date and a price. Each implementation groups receipts into daily, weekly, monthly, quarterly, and yearly periods, then sums the prices within each period. Weeks follow ISO week numbering.
+
+## Data format
+
+A generated `.txt` file looks like this:
+
+```text
+<total number of receipts>
+<number of daily groups>
+<number of weekly groups>
+<number of monthly groups>
+<number of quarterly groups>
+<number of yearly groups>
+YYYY-MM-DD,<price in cents>
+...
+```
+
+Each receipt line holds the date and an integer price in cents (for example, `01234` is 12.34).
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `seed-data-generator/` | Rust CLI that generates deterministic datasets |
+| `c-impl/` | C implementation |
+| `asm-impl/` | x86-64 assembly processor with a C loader and driver |
+| `rust-impl/` | Rust implementation with a benchmark harness |
+
+## Quick start
+
+### 1. Generate the datasets
+
+Run the generator from `seed-data-generator/`:
+
+**Linux / macOS**
 
 ```bash
 cd seed-data-generator
@@ -18,22 +56,10 @@ cargo run -- --seed 314159 --min 5000000 --max 5000000 --start-date 2016-01-01 -
 cargo run -- --seed 314159 --min 10000000 --max 10000000 --start-date 2016-01-01 --output 10_MILLION.txt
 ```
 
-### Windows (PowerShell)
+### 2. Add the data to an implementation
 
-```powershell
-cd seed-data-generator
+Copy the generated files into the implementation's `data/` folder, for example `rust-impl/data/`.
 
-cargo run -- --seed 314159 --min 1000000 --max 1000000 --start-date 2016-01-01 --output 01_MILLION.txt
+### 3. Run an implementation
 
-cargo run -- --seed 314159 --min 5000000 --max 5000000 --start-date 2016-01-01 --output 05_MILLION.txt
-
-cargo run -- --seed 314159 --min 10000000 --max 10000000 --start-date 2016-01-01 --output 10_MILLION.txt
-```
-
-That's it. The generator writes `01_MILLION.txt`, `05_MILLION.txt`, and `10_MILLION.txt` to the current directory.
-
-## Running an implementation
-
-Each implementation lives in its own `<lang>-impl/` directory and expects the generated data in `<lang>-impl/data/`.
-
-For more info, go to the implementation's folder and read its README — for example, [`rust-impl/`](rust-impl/).
+Navigate to the implementation's folder and follow its README - for more info, go to the folder. For example, see [`rust-impl/`](rust-impl/) for prerequisites and how to run it.
