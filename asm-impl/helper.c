@@ -29,7 +29,7 @@ int main() {
 
   // process(receipts, size);
 
-  uint64_t total = totalGrossSales(receipts, size);
+  uint64_t total = process(receipts, size);
   printf("\nTotal Gross Sales: %" PRIu64 "\n", total);
 }
 

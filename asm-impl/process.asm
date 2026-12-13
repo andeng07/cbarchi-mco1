@@ -1,7 +1,7 @@
 section .text
-    global totalGrossSales
+    global process
 
-totalGrossSales:
+process:
     mov rax, 0 
     cmp edx, 0 
     je end 
