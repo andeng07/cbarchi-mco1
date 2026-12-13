@@ -21,6 +21,9 @@ section .data
     yearlyHeading db 10, "Yearly Gross Sales", 10, 0
     yearlyPrint db "Year %u: %llu", 10, 0
 
+    tdow dd 0,3,2,5,0,3,5,1,4,6,2,4
+    tcum dd 0,31,59,90,120,151,181,212,243,273,304,334
+
 section .text
     global process
     extern printf
@@ -63,11 +66,10 @@ process:
     movzx eax, byte [r12 + 6]
     mov [rsp + 48], eax
 
-    movzx eax, byte [r12 + 7]
-    sub eax, 1
-    mov edx, 0
-    mov ecx, 7
-    div ecx
+    movzx ecx, word [r12 + 4]
+    movzx edx, byte [r12 + 6]
+    movzx r8d, byte [r12 + 7]
+    call iso_week
     mov [rsp + 52], eax
 
     movzx eax, byte [r12 + 6]
@@ -82,7 +84,9 @@ process:
 ;TOTAL DAILY GROSS SALES
 daily: 
     cmp ebx, [rsp+88]
-    jge print_all
+    jge finish
+
+    xor r9d, r9d
 
     mov r10, rbx
     imul r10, 8
@@ -94,27 +98,26 @@ daily:
     cmp eax, [rsp + 40]
     je add_daily
     inc qword [rsp]
-    mov [rsp + 40], eax 
+    mov [rsp + 40], eax
+    mov r9d, 1
 
 add_daily:
     mov rax, [rsp]
     add [r13 + rax*8], r11
 
 ;TOTAL WEEKLY GROSS SALES
-weekly: 
-    movzx eax, byte [r12 + r10 + 7]
-    sub eax, 1
-    mov edx, 0
-    mov ecx, 7
-    div ecx
+weekly:
+    test r9d, r9d
+    jz add_weekly
+
+    movzx ecx, word [r12 + r10 + 4]
+    movzx edx, byte [r12 + r10 + 6]
+    movzx r8d, byte [r12 + r10 + 7]
+    call iso_week
     mov ecx, eax
 
     movzx eax, word [r12 + r10 + 4]
     cmp eax, [rsp + 44]
-    jne new_week
-
-    movzx eax, byte [r12 + r10 + 6]
-    cmp eax, [rsp + 48]
     jne new_week
 
     cmp ecx, [rsp + 52]
@@ -122,7 +125,7 @@ weekly:
 
 new_week:
     inc qword [rsp + 8]
-    mov [rsp + 52], ecx             
+    mov [rsp + 52], ecx
 
 add_weekly:
     mov rax, [rsp + 8]
@@ -225,6 +228,7 @@ print_all:
     inc r9d
     call print_array
 
+finish:
     add rsp, 88
 
 end:
@@ -269,5 +273,142 @@ done:
     pop r14
     pop r13
     pop r12
+    pop rbx
+    ret
+
+iso_week:
+    push rbx
+    push rsi
+    push rdi
+    mov esi, ecx
+    mov ebx, edx
+    mov edi, r8d
+
+    mov eax, esi
+    cmp ebx, 3
+    jae .a
+    dec eax
+.a:
+    call yearsum
+    lea rcx, [tdow]
+    add eax, [rcx + rbx*4 - 4]
+    add eax, edi
+    xor edx, edx
+    mov ecx, 7
+    div ecx
+    mov r8d, edx
+    test r8d, r8d
+    jnz .b
+    mov r8d, 7
+.b:
+    lea rcx, [tcum]
+    mov r9d, [rcx + rbx*4 - 4]
+    add r9d, edi
+    cmp ebx, 2
+    jbe .c
+    mov eax, esi
+    call isleap
+    add r9d, eax
+.c:
+    mov eax, r9d
+    sub eax, r8d
+    add eax, 10
+    xor edx, edx
+    mov ecx, 7
+    div ecx
+    mov edi, eax
+
+    mov eax, esi
+    call weeksinyear
+    cmp edi, eax
+    jbe .d
+    mov edi, 1
+.d:
+    test edi, edi
+    jnz .e
+    mov eax, esi
+    dec eax
+    call weeksinyear
+    mov edi, eax
+.e:
+    mov eax, edi
+    pop rdi
+    pop rsi
+    pop rbx
+    ret
+
+yearsum:
+    push rbx
+    push rdi
+    mov ebx, eax
+    mov edi, eax
+    mov eax, ebx
+    shr eax, 2
+    add edi, eax
+    mov eax, ebx
+    xor edx, edx
+    mov ecx, 100
+    div ecx
+    sub edi, eax
+    mov eax, ebx
+    xor edx, edx
+    mov ecx, 400
+    div ecx
+    add edi, eax
+    mov eax, edi
+    pop rdi
+    pop rbx
+    ret
+
+weeksinyear:
+    push rbx
+    mov ebx, eax
+    call yearsum
+    xor edx, edx
+    mov ecx, 7
+    div ecx
+    cmp edx, 4
+    je .w53
+    lea eax, [rbx - 1]
+    call yearsum
+    xor edx, edx
+    mov ecx, 7
+    div ecx
+    cmp edx, 3
+    je .w53
+    mov eax, 52
+    pop rbx
+    ret
+.w53:
+    mov eax, 53
+    pop rbx
+    ret
+
+isleap:
+    push rbx
+    mov ebx, eax
+    xor edx, edx
+    mov ecx, 400
+    div ecx
+    test edx, edx
+    jz .yes
+    mov eax, ebx
+    xor edx, edx
+    mov ecx, 100
+    div ecx
+    test edx, edx
+    jz .no
+    mov eax, ebx
+    xor edx, edx
+    mov ecx, 4
+    div ecx
+    test edx, edx
+    jz .yes
+.no:
+    xor eax, eax
+    pop rbx
+    ret
+.yes:
+    mov eax, 1
     pop rbx
     ret
