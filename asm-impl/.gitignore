@@ -1,2 +1,9 @@
+<<<<<<< HEAD
+.vscode/
+/bin
+*.o
+*.exe
+=======
 /.vscode
 /bin
+>>>>>>> d64acb4c93355d3887d7d0b16cf25b0ee52cc1c1
