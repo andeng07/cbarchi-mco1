@@ -12,7 +12,7 @@ impl Generator<Vec<usize>> for DistributionGenerator<'_> {
         let mut remaining = self.amount;
         let mut daily_counts = Vec::new();
 
-        let gamma = Gamma::new(20.0, 5.0).unwrap();
+        let gamma = Gamma::new(20.0, 100.0).unwrap();
 
         while remaining > 0 {
             let lambda = gamma.sample(self.rng);
