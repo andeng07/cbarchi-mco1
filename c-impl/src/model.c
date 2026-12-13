@@ -19,9 +19,9 @@ typedef struct {
 } receipt_list_t;
 
 typedef struct {
-    uint32_t *daily;
-    uint32_t *weekly;
-    uint32_t *monthly;
-    uint32_t *quarterly;
-    uint32_t *yearly;
+    uint64_t *daily;
+    uint64_t *weekly;
+    uint64_t *monthly;
+    uint64_t *quarterly;
+    uint64_t *yearly;
 } revenue_t;
