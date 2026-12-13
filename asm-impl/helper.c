@@ -53,7 +53,7 @@ int main() {
   uint64_t yearlyRevenue[5] = {0};
 
   process(
-      receipts, 101,
+      receipts, (uint32_t)size,
       dailyRevenue, 366,
       weeklyRevenue, 54,
       monthlyRevenue, 12,

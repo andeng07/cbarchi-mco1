@@ -1,13 +1,11 @@
 default rel
-section .text
-    global process
-    extern printf
+
 ; parameters passed in RCX (receipts), RDX (totalsize), R8(dailyrevenue), R9(dailysize), stack respectively
 ; first 8 bytes are reserved for the return address, 32 bytes for shadow space (rcx, rdx, r8, r9)
 ; each stack slot are 8 bytes
 
 section .data
-    print_daily_header db "Daily Gross Sales"
+    print_daily_header db "Daily Gross Sales", 10, 0
     print_daily_gs db "Day %u: %llu", 10, 0
 
 section .text
@@ -104,10 +102,16 @@ daily_gs:
     jge daily_end
 
     mov r8, [r13 + rbx * 8]
+    cmp r8, 0
+    je skip_print
     lea rcx, [print_daily_gs]
     mov edx, ebx
     call printf
 
+    add ebx, 1
+    jmp daily_gs
+
+skip_print:
     add ebx, 1
     jmp daily_gs
 
