@@ -2,7 +2,7 @@ mod cli;
 mod generator;
 mod model;
 
-use std::io::Write;
+use std::io::{BufWriter, Write};
 
 use clap::Parser;
 use rand::{RngExt, SeedableRng, rngs::StdRng};
@@ -10,6 +10,7 @@ use rand::{RngExt, SeedableRng, rngs::StdRng};
 use crate::{
     cli::Args,
     generator::{DailyReceiptGenerator, DistributionGenerator, Generator},
+    model::{Date, Period, group_by_period},
 };
 
 fn main() -> Result<(), String> {
@@ -43,13 +44,24 @@ fn main() -> Result<(), String> {
     .generate();
 
     if let Some(output) = output {
-        let mut output = std::fs::File::create(output).map_err(|e| e.to_string())?;
+        let mut output = BufWriter::new(std::fs::File::create(output).map_err(|e| e.to_string())?);
 
-        let bytes: Vec<u8> = receipts.iter().flat_map(|r| r.to_bytes()).collect();
+        let receipts_dates: Vec<Date> = receipts.iter().map(|receipt| receipt.date).collect();
 
-        output
-            .write_all(&bytes)
-            .expect("Unable to save receipts to file.");
+        for period in Period::ALL {
+            let count = group_by_period(&receipts_dates, period).len();
+
+            writeln!(&mut output, "{}", count).map_err(|e| e.to_string())?;
+        }
+
+        for receipt in receipts {
+            writeln!(
+                &mut output,
+                "{:04}-{:02}-{:02},{:05}",
+                receipt.date.year, receipt.date.month, receipt.date.day, receipt.price
+            )
+            .map_err(|e| e.to_string())?;
+        }
     }
 
     return Ok(());
