@@ -25,6 +25,9 @@ void process(const receipt_list_t *receipt_list, revenue_t *revenue) {
 		if(i==0){
 			revenue->daily[0] = 0;
 			revenue->yearly[0] = 0;
+			revenue->monthly[0] = 0;
+  			revenue->quarterly[0] = 0;
+
 		}else{
 			if(receipt_list->data[i].date.day != receipt_list->data[i-1].date.day || receipt_list->data[i].date.month != receipt_list->data[i-1].date.month || receipt_list->data[i].date.year != receipt_list->data[i-1].date.year){
 				
