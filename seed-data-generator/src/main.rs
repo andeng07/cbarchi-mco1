@@ -46,6 +46,8 @@ fn main() -> Result<(), String> {
     if let Some(output) = output {
         let mut output = BufWriter::new(std::fs::File::create(output).map_err(|e| e.to_string())?);
 
+        writeln!(&mut output, "{}", receipts.len()).map_err(|e| e.to_string())?;
+        
         let receipts_dates: Vec<Date> = receipts.iter().map(|receipt| receipt.date).collect();
 
         for period in Period::ALL {
