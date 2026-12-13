@@ -16,32 +16,14 @@ typedef struct {
 
 void load_receipts_from_file(FILE *receipts_file, Receipt *receipts,
                              size_t size);
-extern void process(
-    const Receipt receipts[],
-    uint32_t totalSize,
-
-    uint64_t dailyRevenue[],
-    uint32_t dailySize,
-
-    uint64_t weeklyRevenue[],
-    uint32_t weeklySize,
-
-    uint64_t monthlyRevenue[],
-    uint32_t monthlySize,
-
-    uint64_t quarterlyRevenue[],
-    uint32_t quarterlySize,
-
-    uint64_t yearlyRevenue[],
-    uint32_t yearlySize
-);
-
+extern void process(const Receipt receipts[], uint32_t totalSize, uint64_t dailyRevenue[], 
+                    uint64_t weeklyRevenue[], uint64_t monthlyRevenue[], uint64_t quarterlyRevenue[],
+                    uint64_t yearlyRevenue[]);
 
 int main() {
-  size_t size = 100;
+  size_t size = 120;
 
   Receipt receipts[size];
-
   FILE *receipts_file = fopen("receipts.txt", "r");
 
   load_receipts_from_file(receipts_file, receipts, size);
@@ -52,14 +34,8 @@ int main() {
   uint64_t quarterlyRevenue[4] = {0};
   uint64_t yearlyRevenue[5] = {0};
 
-  process(
-      receipts, (uint32_t)size,
-      dailyRevenue, 366,
-      weeklyRevenue, 54,
-      monthlyRevenue, 12,
-      quarterlyRevenue, 4,
-      yearlyRevenue, 5
-  );
+  process(receipts, (uint32_t)size, dailyRevenue, weeklyRevenue,
+        monthlyRevenue, quarterlyRevenue, yearlyRevenue);
 
 }
 

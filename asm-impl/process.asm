@@ -35,22 +35,21 @@ process:
     push r14
     push r15
     push rdx
-    push r9
 
     cmp edx, 0
     je end
 
-    sub rsp, 80
+    sub rsp, 88
 
     mov r12, rcx ; receipts[]
     mov r13, r8 ; dailyRevenue[]
-    mov r14, [rsp + 192] ; weeklyRevenue[]
-    mov r15, [rsp + 208] ; monthlyRevenue[] 
-    mov rsi, [rsp + 224] ; quarterlyRevenue[]
-    mov rdi, [rsp + 240] ; yearlyRevenue[]
+    mov r14, r9 ; weeklyRevenue[]
+    mov r15, [rsp + 192] ; monthlyRevenue[] 
+    mov rsi, [rsp + 200] ; quarterlyRevenue[]
+    mov rdi, [rsp + 208] ; yearlyRevenue[]
 
     mov qword [rsp + 0], 0 ; dayIndex = 0
-    mov qword [rsp + 8], 0 ; weekIndex= 0
+    mov qword [rsp + 8], 0 ; weekIndex = 0
     mov qword [rsp + 16], 0 ; monthIndex = 0
     mov qword [rsp + 24], 0 ; quarterIndex = 0
     mov qword [rsp + 32], 0 ; yearIndex = 0
@@ -69,7 +68,7 @@ process:
     mov edx, 0
     mov ecx, 7
     div ecx
-    mov [rsp + 52], eax 
+    mov [rsp + 52], eax
 
     movzx eax, byte [r12 + 6]
     sub eax, 1
@@ -99,8 +98,6 @@ daily:
 
 add_daily:
     mov rax, [rsp]
-    cmp eax, [rsp + 80]
-    jge weekly
     add [r13 + rax*8], r11
 
 ;TOTAL WEEKLY GROSS SALES
@@ -129,8 +126,6 @@ new_week:
 
 add_weekly:
     mov rax, [rsp + 8]
-    cmp eax, [rsp + 200]
-    jge monthly
     add [r14 + rax*8], r11
 
 ;TOTAL MONTHLY GROSS SALES
@@ -148,8 +143,6 @@ new_month:
 
 add_monthly:
     mov rax, [rsp + 16]
-    cmp eax, [rsp + 216]
-    jge quarterly
     add [r15 + rax*8], r11
 
 ;TOTAL QUARTERLY GROSS SALES
@@ -161,7 +154,7 @@ quarterly:
     div ecx
     mov ecx, eax
 
-    movzx eax, word [r12 + r10 + 4] 
+    movzx eax, word [r12 + r10 + 4]
     cmp eax, [rsp + 44]
     jne new_quarter
 
@@ -174,8 +167,6 @@ new_quarter:
 
 add_quarterly:
     mov rax, [rsp + 24]
-    cmp eax, [rsp + 232]
-    jge yearly
     add [rsi + rax*8], r11
 
 ;TOTAL YEARLY GROSS SALES
@@ -184,10 +175,9 @@ yearly:
     cmp eax, [rsp + 44]
     je add_yearly
     inc qword [rsp + 32]
+
 add_yearly:
     mov rax, [rsp + 32]
-    cmp eax, [rsp + 248]
-    jge update_prev
     add [rdi + rax*8], r11
 
 update_prev:
@@ -203,37 +193,41 @@ print_all:
     lea rcx, [dailyHeading]
     lea rdx, [dailyPrint]
     mov r8, r13
-    mov r9d, [rsp + 80]
+    mov r9d, [rsp + 0]
+    inc r9d
     call print_array
 
     lea rcx, [weeklyHeading]
     lea rdx, [weeklyPrint]
     mov r8, r14
-    mov r9d, [rsp + 200]
+    mov r9d, [rsp + 8]
+    inc r9d
     call print_array
 
     lea rcx, [monthlyHeading]
     lea rdx, [monthlyPrint]
     mov r8, r15
-    mov r9d, [rsp + 216]
+    mov r9d, [rsp + 16]
+    inc r9d
     call print_array
 
     lea rcx, [quarterlyHeading]
     lea rdx, [quarterlyPrint]
     mov r8, rsi
-    mov r9d, [rsp + 232]
+    mov r9d, [rsp + 24]
+    inc r9d
     call print_array
 
     lea rcx, [yearlyHeading]
     lea rdx, [yearlyPrint]
     mov r8, rdi
-    mov r9d, [rsp + 248]
+    mov r9d, [rsp + 32]
+    inc r9d
     call print_array
 
-    add rsp, 80
+    add rsp, 88
 
 end:
-    pop r9
     pop rdx
     pop r15
     pop r14
@@ -263,14 +257,10 @@ loop:
     jge done
 
     mov r8, [r13 + rbx*8]
-    cmp r8, 0
-    je skip
-
     mov rcx, r12
     mov edx, ebx
     call printf
 
-skip:
     inc ebx
     jmp loop
 
