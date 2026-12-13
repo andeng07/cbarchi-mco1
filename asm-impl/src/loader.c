@@ -10,7 +10,7 @@ static void *allocate_array(uint32_t count, size_t element_size) {
       count > SIZE_MAX / element_size)
     return NULL;
 
-  return malloc(count * element_size);
+  return calloc(count, element_size);
 }
 
 int load(const char *file_name, receipt_list_t *receipt_list,
@@ -73,6 +73,12 @@ int load(const char *file_name, receipt_list_t *receipt_list,
       (yearly_count && !revenue->yearly))
     goto cleanup;
 
+  revenue->daily_count = daily_count;
+  revenue->weekly_count = weekly_count;
+  revenue->monthly_count = monthly_count;
+  revenue->quarterly_count = quarterly_count;
+  revenue->yearly_count = yearly_count;
+
   fclose(data_file);
   return 1;
 
@@ -91,3 +97,4 @@ cleanup:
   fclose(data_file);
   return 0;
 }
+

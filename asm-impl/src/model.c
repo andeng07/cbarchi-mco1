@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <stdint.h>
@@ -9,8 +10,8 @@ typedef struct {
 } date_t;
 
 typedef struct {
-    date_t date;
     uint32_t price;
+    date_t date;
 } receipt_t;
 
 typedef struct {
@@ -24,4 +25,11 @@ typedef struct {
     uint64_t *monthly;
     uint64_t *quarterly;
     uint64_t *yearly;
+
+    uint32_t daily_count;
+    uint32_t weekly_count;
+    uint32_t monthly_count;
+    uint32_t quarterly_count;
+    uint32_t yearly_count;
 } revenue_t;
+
