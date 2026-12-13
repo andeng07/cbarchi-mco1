@@ -16,7 +16,26 @@ typedef struct {
 
 void load_receipts_from_file(FILE *receipts_file, Receipt *receipts,
                              size_t size);
-extern uint64_t totalGrossSales(Receipt *receipts, uint32_t size);
+extern void process(
+    const Receipt receipts[],
+    uint32_t totalSize,
+
+    uint64_t dailyRevenue[],
+    uint32_t dailySize,
+
+    uint64_t weeklyRevenue[],
+    uint32_t weeklySize,
+
+    uint64_t monthlyRevenue[],
+    uint32_t monthlySize,
+
+    uint64_t quarterlyRevenue[],
+    uint32_t quarterlySize,
+
+    uint64_t yearlyRevenue[],
+    uint32_t yearlySize
+);
+
 
 int main() {
   size_t size = 100;
@@ -27,10 +46,21 @@ int main() {
 
   load_receipts_from_file(receipts_file, receipts, size);
 
-  // process(receipts, size);
+  uint64_t dailyRevenue[366] = {0};
+  uint64_t weeklyRevenue[54] = {0};
+  uint64_t monthlyRevenue[12] = {0};
+  uint64_t quarterlyRevenue[4] = {0};
+  uint64_t yearlyRevenue[5] = {0};
 
-  uint64_t total = process(receipts, size);
-  printf("\nTotal Gross Sales: %" PRIu64 "\n", total);
+  process(
+      receipts, 101,
+      dailyRevenue, 366,
+      weeklyRevenue, 54,
+      monthlyRevenue, 12,
+      quarterlyRevenue, 4,
+      yearlyRevenue, 5
+  );
+
 }
 
 void load_receipts_from_file(FILE *receipts_file, Receipt *receipts,
