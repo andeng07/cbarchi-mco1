@@ -3,8 +3,9 @@
 #include <stdint.h>
 #include "loader.c"
 #include "model.c"
+#include "processor.c"
 
-void process();
+void process(const receipt_list_t *receipt_list, revenue_t *revenue);
 
 int main() {
   receipt_list_t receipt_list;
@@ -17,6 +18,8 @@ int main() {
 
     printf("%d-%d-%d,%02d.%02d\n", receipt.date.year, receipt.date.month, receipt.date.day, receipt.price / 100, receipt.price % 100);
   }
+
+  process(&receipt_list, &revenue);
 
   return 0;
 }
